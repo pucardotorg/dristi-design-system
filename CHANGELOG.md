@@ -2,6 +2,20 @@
 
 All notable changes to the Pucar Design System docs and components.
 
+## 2026-12-17 · Date picker: earliest and latest day
+
+Dristi's cheque and demand-notice dates cannot be in the future (e-filing PRD v50.21), and
+the picker had no way to say so.
+
+- **`minDate` and `maxDate`** on `DatePicker`. Days outside them are greyed out and cannot
+  be picked, the calendar stops paging past them, and it opens inside the range (on the
+  picked date, else today, else the nearest end).
+- **A controlled `value` of `null`** keeps the field empty. Was: `undefined` only, which
+  hands the value back to the picker, so a form that switched records showed the last
+  record's date. Dristi already relied on this.
+
+`DateRangePicker` is unchanged.
+
 ## 2026-10-30 · Side panel: padded pages push right, tabs in the header show their mark
 
 Two fixes found moving Dristi's case peek onto `SidePanel`. Nothing changes where the
