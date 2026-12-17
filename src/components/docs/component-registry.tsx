@@ -2201,12 +2201,17 @@ export const componentRegistry: Record<string, ComponentDoc> = {
     usageNotes: [
       "Exports DatePicker (single date) and DateRangePicker (from/to); both take a defaultValue or a controlled value.",
       "The trigger follows the 40px control metric at the 240px Figma specimen width — built on Calendar + Popover internally.",
+      "DatePicker takes minDate and maxDate: days outside them are greyed out and cannot be picked, and the calendar stops paging past them. A controlled value of null keeps the field empty.",
     ],
-    doItems: ["Show the selected date on the trigger itself, not just inside the opened calendar."],
+    doItems: [
+      "Show the selected date on the trigger itself, not just inside the opened calendar.",
+      "Pass maxDate={today} for the date of something that has already happened (a cheque, a notice), so a future day cannot be picked.",
+    ],
     dontItems: ["Use DateRangePicker when only a single date is ever needed — the extra affordance adds friction."],
     preview: (
       <div className="flex flex-wrap gap-3">
         <DatePicker defaultValue={new Date(2026, 6, 31)} />
+        <DatePicker placeholder="Not in the future" maxDate={new Date()} />
         <DateRangePicker
           defaultValue={{
             from: new Date(2026, 6, 31),

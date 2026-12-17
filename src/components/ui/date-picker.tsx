@@ -15,12 +15,25 @@ import {
 } from "@/components/ui/popover"
 
 type DatePickerProps = {
-  value?: Date
+  /** `null` is a controlled empty value; `undefined` leaves the picker to hold its own. */
+  value?: Date | null
   defaultValue?: Date
   onValueChange?: (value: Date | undefined) => void
   placeholder?: string
   disabled?: boolean
+  /** The earliest day that can be picked. Earlier days are greyed out and unselectable. */
+  minDate?: Date
+  /** The latest day that can be picked: pass today for a date that cannot be in the future. */
+  maxDate?: Date
   className?: string
+}
+
+/** The month the calendar opens on: the picked date, else today, kept inside the range. */
+function openingMonth(selected: Date | undefined, minDate?: Date, maxDate?: Date) {
+  const month = selected ?? new Date()
+  if (maxDate && month > maxDate) return maxDate
+  if (minDate && month < minDate) return minDate
+  return month
 }
 
 type DateRangePickerProps = {
@@ -38,12 +51,18 @@ function DatePicker({
   onValueChange,
   placeholder = "Pick a date",
   disabled,
+  minDate,
+  maxDate,
   className,
 }: DatePickerProps) {
   const [internalValue, setInternalValue] = React.useState<Date | undefined>(
     defaultValue
   )
-  const selected = value === undefined ? internalValue : value
+  const selected = value === undefined ? internalValue : (value ?? undefined)
+  const outOfRange = [
+    ...(minDate ? [{ before: minDate }] : []),
+    ...(maxDate ? [{ after: maxDate }] : []),
+  ]
 
   function handleSelect(nextValue: Date | undefined) {
     if (value === undefined) setInternalValue(nextValue)
@@ -69,7 +88,15 @@ function DatePicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
-        <Calendar mode="single" selected={selected} onSelect={handleSelect} />
+        <Calendar
+          mode="single"
+          selected={selected}
+          onSelect={handleSelect}
+          disabled={outOfRange}
+          startMonth={minDate}
+          endMonth={maxDate}
+          defaultMonth={openingMonth(selected, minDate, maxDate)}
+        />
       </PopoverContent>
     </Popover>
   )
